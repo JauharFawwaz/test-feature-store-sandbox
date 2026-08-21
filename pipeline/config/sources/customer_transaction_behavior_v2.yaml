@@ -1,0 +1,63 @@
+source_type: ODPS
+name: customer_transaction_behavior_v2
+description: "Ringkasan perilaku transaksi dan skor risiko customer dalam 90 hari terakhir"
+entity: customer
+feature_fields:
+  - name: confins_customer_id
+    type: STRING
+    description: "unique identifier for each customer in BFI's system"
+    business_logic: "this is the common ID that links all the tables together"
+  - name: total_transaction_count_90d
+    type: INTEGER
+    description: "Jumlah transaksi customer dalam 90 hari terakhir"
+  - name: avg_transaction_amount_90d
+    type: DOUBLE
+    description: "Rata-rata nominal transaksi dalam 90 hari terakhir"
+  - name: customer_segment
+    type: STRING
+    description: "Segmentasi customer berdasarkan perilaku transaksi"
+  - name: is_active_flag
+    type: BOOLEAN
+    description: "Penanda apakah customer aktif transaksi 30 hari terakhir"
+  - name: risk_score
+    type: DECIMAL
+    description: "Skor risiko customer hasil scoring model"
+  - name: distinct_product_count
+    type: INTEGER
+    description: "Jumlah produk unik yang pernah dipakai customer"
+  - name: avg_late_payment_days
+    type: DOUBLE
+    description: "Rata-rata keterlambatan pembayaran dalam hari"
+  - name: outstanding_balance
+    type: DOUBLE
+    description: "Sisa saldo tertunggak customer saat ini"
+  - name: last_transaction_date
+    type: TIMESTAMP
+    description: "Tanggal transaksi terakhir customer"
+  - name: product_category
+    type: STRING
+    description: "Kategori produk utama yang dipakai customer"
+  - name: event_timestamp
+    type: TIMESTAMP
+    description: "timestamp of the record used for point-in-time correctness"
+    business_logic: "TODO — jelaskan timestamp ini merepresentasikan apa"
+tags:
+  domain: "customer"
+  confidentiality: public
+sql: |-
+  SELECT
+    confins_customer_id,
+    CAST(total_txn_count AS BIGINT) AS total_transaction_count_90d,
+    CAST(avg_txn_amount AS DOUBLE) AS avg_transaction_amount_90d,
+    CAST(customer_segment_raw AS VARCHAR) AS customer_segment,
+    CASE WHEN days_since_last_txn <= 30 THEN TRUE ELSE FALSE END AS is_active_flag,
+    CAST(risk_score_raw AS DECIMAL) AS risk_score,
+    COUNT(distinct product_code) AS distinct_product_count,
+    AVG(late_payment_days) AS avg_late_payment_days,
+    CAST(outstanding_balance_raw AS DOUBLE) AS outstanding_balance,
+    TO_DATE(last_transaction_dt) AS last_transaction_date,
+    product_category,
+    current_timestamp() AS event_timestamp
+  FROM wsDataInnovation.customer_transaction_summary
+  WHERE dt = '{bizdate}'
+  ;
