@@ -9,7 +9,7 @@ feature_fields:
     business_logic: "this is the common ID that links all the tables together"
   - name: login_count_30d
     type: INTEGER
-    description: "Jumlah login 30 hari terakhir"
+    description: "Jumlah login 30 hari terakhir (revisi test)"
   - name: avg_session_duration_minutes
     type: DOUBLE
     description: "Rata-rata durasi sesi dalam menit"
