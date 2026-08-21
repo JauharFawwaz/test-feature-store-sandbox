@@ -1,0 +1,27 @@
+source_type: ODPS
+name: zzz_sandbox_v2
+description: "Ini testing doang kok"
+entity: customer
+feature_fields:
+  - name: confins_customer_id
+    type: STRING
+    description: "unique identifier for each customer in BFI's system"
+    business_logic: "this is the common ID that links all the tables together"
+  - name: dummy_count
+    type: INTEGER
+    description: "Ini testing saja"
+  - name: event_timestamp
+    type: TIMESTAMP
+    description: "timestamp of the record used for point-in-time correctness"
+    business_logic: "TODO — jelaskan timestamp ini merepresentasikan apa"
+tags:
+  domain: "customer"
+  confidentiality: public
+sql: |-
+  SELECT
+    confins_customer_id,
+    CAST(dummy_col AS BIGINT) AS dummy_count,
+    current_timestamp() AS event_timestamp
+  FROM wsDataInnovation.dummy_table
+  WHERE dt = '{bizdate}'
+  ;
