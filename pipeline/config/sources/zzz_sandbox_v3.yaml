@@ -1,0 +1,43 @@
+source_type: ODPS
+name: zzz_sandbox_v3
+description: "Test ulang setelah fix tombol disabled"
+entity: customer
+feature_fields:
+  - name: confins_customer_id
+    type: STRING
+    description: "unique identifier for each customer in BFI's system"
+    business_logic: "this is the common ID that links all the tables together"
+  - name: login_count_30d
+    type: INTEGER
+    description: "Jumlah login 30 hari terakhir (revisi test)"
+  - name: avg_session_duration_minutes
+    type: DOUBLE
+    description: "Rata-rata durasi sesi dalam menit"
+  - name: device_type
+    type: STRING
+    description: "Tipe device yang dipakai"
+  - name: push_notif_enabled
+    type: BOOLEAN
+    description: "Status aktivasi push notification"
+  - name: last_login_date
+    type: TIMESTAMP
+    description: "Tanggal login terakhir"
+  - name: event_timestamp
+    type: TIMESTAMP
+    description: "timestamp of the record used for point-in-time correctness"
+    business_logic: "TODO — jelaskan timestamp ini merepresentasikan apa"
+tags:
+  domain: "customer"
+  confidentiality: public
+sql: |-
+  SELECT
+    confins_customer_id,
+    CAST(login_count_raw AS BIGINT) AS login_count_30d,
+    CAST(avg_session_duration_raw AS DOUBLE) AS avg_session_duration_minutes,
+    CAST(device_type_raw AS VARCHAR) AS device_type,
+    CASE WHEN push_notif_enabled_raw = 1 THEN TRUE ELSE FALSE END AS push_notif_enabled,
+    TO_DATE(last_login_dt) AS last_login_date,
+    current_timestamp() AS event_timestamp
+  FROM wsDataInnovation.customer_app_activity
+  WHERE dt = '{bizdate}'
+  ;
