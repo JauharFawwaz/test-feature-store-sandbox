@@ -1,0 +1,51 @@
+source_type: ODPS
+name: mobileapp_customer_behaviour
+description: "Melihat aktivitas dan perilaku customer di mobile app seperti apa"
+entity: customer
+feature_fields:
+  - name: confins_customer_id
+    type: STRING
+    description: "unique identifier for each customer in BFI's system"
+    business_logic: "this is the common ID that links all the tables together"
+  - name: session_count_30d
+    type: INTEGER
+    description: "Jumlah sesi aktivitas di mobile app dalam 30 hari terakhir"
+  - name: avg_screens_viewed_per_session
+    type: INTEGER
+    description: "Rata-rata jumlah layar yang dilihat per sesi"
+  - name: crash_count_30d
+    type: INTEGER
+    description: "Jumlah crash aplikasi yang dialami customer dalam 30 hari terakhir"
+  - name: app_version
+    type: STRING
+    description: "Versi aplikasi mobile yang sedang dipakai customer"
+  - name: is_premium_user
+    type: BOOLEAN
+    description: "Penanda apakah customer termasuk pengguna premium"
+  - name: last_active_date
+    type: TIMESTAMP
+    description: "Tanggal terakhir customer aktif menggunakan aplikasi"
+  - name: new_field_name
+    type: INTEGER
+    description: "Kolom baru untuk test tambah field"
+  - name: event_timestamp
+    type: TIMESTAMP
+    description: "timestamp of the record used for point-in-time correctness"
+    business_logic: "TODO — jelaskan timestamp ini merepresentasikan apa"
+tags:
+  domain: "customer"
+  confidentiality: public
+sql: |-
+  SELECT
+    confins_customer_id,
+    CAST(session_count_raw AS BIGINT) AS session_count_30d,
+    CAST(screens_viewed_raw AS BIGINT) AS avg_screens_viewed_per_session,
+    CAST(crash_count_raw AS BIGINT) AS crash_count_30d,
+    CAST(app_version_raw AS VARCHAR) AS app_version,
+    CASE WHEN is_premium_raw = 1 THEN TRUE ELSE FALSE END AS is_premium_user,
+    CAST(new_column_raw AS BIGINT) AS new_field_name,
+    TO_DATE(last_active_dt) AS last_active_date,
+    current_timestamp() AS event_timestamp
+  FROM wsDataInnovation.customer_mobileapp_activity
+  WHERE dt = '{bizdate}'
+  ;
