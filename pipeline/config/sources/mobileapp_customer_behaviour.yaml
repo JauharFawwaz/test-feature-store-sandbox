@@ -25,6 +25,9 @@ feature_fields:
   - name: last_active_date
     type: TIMESTAMP
     description: "Tanggal terakhir customer aktif menggunakan aplikasi"
+  - name: new_field_name
+    type: INTEGER
+    description: "Kolom baru untuk test tambah field"
   - name: event_timestamp
     type: TIMESTAMP
     description: "timestamp of the record used for point-in-time correctness"
@@ -40,6 +43,7 @@ sql: |-
     CAST(crash_count_raw AS BIGINT) AS crash_count_30d,
     CAST(app_version_raw AS VARCHAR) AS app_version,
     CASE WHEN is_premium_raw = 1 THEN TRUE ELSE FALSE END AS is_premium_user,
+    CAST(new_column_raw AS BIGINT) AS new_field_name,
     TO_DATE(last_active_dt) AS last_active_date,
     current_timestamp() AS event_timestamp
   FROM wsDataInnovation.customer_mobileapp_activity
